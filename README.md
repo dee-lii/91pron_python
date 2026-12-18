@@ -6,18 +6,48 @@
 
 包含以下 8 个可独立复制运行的 Python 脚本，适配支持 `crawler.v3` 的后端。它们与下方旧版下载器和 Web 管理界面并存，**不是旧 Web 界面的直接替换件**。
 
-| 脚本 | 目标网站 | 默认栏目 | 配置说明 |
-| --- | --- | --- | --- |
-| [Hiporn/Hiporn.py](Hiporn/Hiporn.py) | hiporn.net | tag（默认 `对白`） | [README](Hiporn/README.md) |
-| [Hsex/Hsex.py](Hsex/Hsex.py) | hsex.icu | latest（最新） | [README](Hsex/README.md) |
-| [Kanav/Kanav.py](Kanav/Kanav.py) | kanav.ad | home（首页精选） | [README](Kanav/README.md) |
-| [MemoJav/MemoJav.py](MemoJav/MemoJav.py) | memojav.org | milf | [README](MemoJav/README.md) |
-| [Pektino/Pektino.py](Pektino/Pektino.py) | pektino.com | weekly（周榜） | [README](Pektino/README.md) |
-| [Porny91/Porny91.py](Porny91/Porny91.py) | 91porny.com | top-list（本月最热） | [README](Porny91/README.md) |
-| [Xhotlist/Xhotlist.py](Xhotlist/Xhotlist.py) | xhotvideo.com | latest（最新） | [README](Xhotlist/README.md) |
-| [XiaoHuangNiao/XiaoHuangNiao.py](XiaoHuangNiao/XiaoHuangNiao.py) | xiaohuangniao.me | hot-tweets | [README](XiaoHuangNiao/README.md) |
+| 脚本 | 目标网站 | 默认栏目 | CDN 直链（Cloudflare / jsDelivr） | 配置说明 |
+| --- | --- | --- | --- | --- |
+| [Hiporn/Hiporn.py](Hiporn/Hiporn.py) | hiporn.net | tag（默认 `对白`） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Hiporn/Hiporn.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Hiporn/Hiporn.py) | [README](Hiporn/README.md) |
+| [Hsex/Hsex.py](Hsex/Hsex.py) | hsex.icu | latest（最新） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Hsex/Hsex.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Hsex/Hsex.py) | [README](Hsex/README.md) |
+| [Kanav/Kanav.py](Kanav/Kanav.py) | kanav.ad | home（首页精选） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Kanav/Kanav.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Kanav/Kanav.py) | [README](Kanav/README.md) |
+| [MemoJav/MemoJav.py](MemoJav/MemoJav.py) | memojav.org | milf | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/MemoJav/MemoJav.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/MemoJav/MemoJav.py) | [README](MemoJav/README.md) |
+| [Pektino/Pektino.py](Pektino/Pektino.py) | pektino.com | weekly（周榜） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Pektino/Pektino.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Pektino/Pektino.py) | [README](Pektino/README.md) |
+| [Porny91/Porny91.py](Porny91/Porny91.py) | 91porny.com | top-list（本月最热） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Porny91/Porny91.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Porny91/Porny91.py) | [README](Porny91/README.md) |
+| [Xhotlist/Xhotlist.py](Xhotlist/Xhotlist.py) | xhotvideo.com | latest（最新） | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Xhotlist/Xhotlist.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Xhotlist/Xhotlist.py) | [README](Xhotlist/README.md) |
+| [XiaoHuangNiao/XiaoHuangNiao.py](XiaoHuangNiao/XiaoHuangNiao.py) | xiaohuangniao.me | hot-tweets | [CF 节点](https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/XiaoHuangNiao/XiaoHuangNiao.py) · [jsDelivr](https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/XiaoHuangNiao/XiaoHuangNiao.py) | [README](XiaoHuangNiao/README.md) |
 
 协议依据：[SpiderFor91 / CRAWLER_PROTOCOL.md](https://github.com/Just-Spider/SpiderFor91/blob/a5578164706a12db83cf335b2c44e66c7deaa057/CRAWLER_PROTOCOL.md)。
+
+### CDN 在线直链（Cloudflare / jsDelivr）
+
+可直接复制以下单文件直链用于后端导入或 `curl` 拉取：
+
+Cloudflare 专属节点（`testingcf.jsdelivr.net`，国内环境优先推荐）：
+
+```text
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Hiporn/Hiporn.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Hsex/Hsex.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Kanav/Kanav.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/MemoJav/MemoJav.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Pektino/Pektino.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Porny91/Porny91.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/Xhotlist/Xhotlist.py
+https://testingcf.jsdelivr.net/gh/dee-lii/91pron_python@main/XiaoHuangNiao/XiaoHuangNiao.py
+```
+
+标准 jsDelivr（Cloudflare Anycast，`cdn.jsdelivr.net`）：
+
+```text
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Hiporn/Hiporn.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Hsex/Hsex.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Kanav/Kanav.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/MemoJav/MemoJav.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Pektino/Pektino.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Porny91/Porny91.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/Xhotlist/Xhotlist.py
+https://cdn.jsdelivr.net/gh/dee-lii/91pron_python@main/XiaoHuangNiao/XiaoHuangNiao.py
+```
 
 ### V3 使用方式
 
