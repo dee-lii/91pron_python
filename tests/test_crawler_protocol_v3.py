@@ -379,6 +379,90 @@ class CrawlerProtocolV3Tests(unittest.TestCase):
                 self.assertEqual(lines[1]["type"], "error")
                 self.assertEqual(lines[2], {"type": "stopped", "request_id": "after-errors"})
 
+    def test_serve_job_dispatches_discover_resolve_and_stop(self):
+        for relative, module in self.modules.items():
+            with self.subTest(crawler=relative):
+                job_data = self.job(relative)
+                job_file = self.work / (Path(relative).stem + "-serve.json")
+                job_file.write_text(json.dumps(job_data), encoding="utf-8")
+                real_cls = module.CrawlerV3
+
+                def build_crawler(validated_job):
+                    instance = real_cls(validated_job)
+                    if relative == "Kanav/Kanav.py":
+                        player = {"id": "101", "url": "https://cdn.invalid/101.m3u8",
+                                  "vod_data": {"vod_name": "Native title"}}
+                        instance._request = Mock(side_effect=[
+                            self.listing_fixture(relative, instance, 1, ["101"], False),
+                            "<script>player_aaaa = %s;</script>" % json.dumps(player),
+                        ])
+                        cand = {"discovery_key": "detail:101", "source_id": "101",
+                                "locator": {"id": "101", "detail_url": "https://kanav.ad/index.php/vod/play/id/101/sid/1/nid/1.html"}}
+                    elif relative == "MemoJav/MemoJav.py":
+                        instance._text = Mock(side_effect=[
+                            self.listing_fixture(relative, instance, 1, ["ABP-001"], False),
+                            '<h1 id="title">ABP-001 - Native title</h1>'
+                            '<video id="preview-vid" src="https://cdn.invalid/preview.mp4"></video>',
+                        ])
+                        instance._probe = Mock(return_value="https://video10.memojav.net/stream/ABP-001/master.m3u8")
+                        cand = {"discovery_key": "detail:ABP-001", "source_id": "ABP-001",
+                                "locator": {"id": "ABP-001", "detail_url": "https://memojav.org/video/ABP-001"}}
+                    elif relative == "Pektino/Pektino.py":
+                        instance._api_json = Mock(return_value={
+                            "items": [{"url_cd": "101", "title": "Native title",
+                                       "detail_url": "https://pektino.com/zh-CN/movie/101",
+                                       "video": "https://video.twimg.com/ext_tw_video/101/a.mp4"}],
+                            "currentPage": 1, "lastPage": 1,
+                        })
+                        instance._probe = Mock(return_value="https://video.twimg.com/ext_tw_video/101/a.mp4")
+                        cand = {"discovery_key": "detail:101", "source_id": "101",
+                                "locator": {"id": "101", "url_cd": "101", "title": "Native title",
+                                            "detail_url": "https://pektino.com/zh-CN/movie/101",
+                                            "media_urls": ["https://video.twimg.com/ext_tw_video/101/a.mp4"]}}
+                    elif relative == "Porny91/Porny91.py":
+                        instance.http.fetch_text = Mock(side_effect=[
+                            self.listing_fixture(relative, instance, 1, ["101"], False),
+                            '<h1>Native title</h1><video id="video-play" src="https://cdn.invalid/native.m3u8"></video>',
+                        ])
+                        cand = {"discovery_key": "video:101", "source_id": "101",
+                                "locator": {"id": "101", "detail_url": "https://91porny.com/video/view/101"}}
+                    elif relative == "Xhotlist/Xhotlist.py":
+                        instance.http.fetch_text = Mock(side_effect=[
+                            self.listing_fixture(relative, instance, 1, ["101"], False),
+                            '<h1>Native title</h1><video><source src="https://video.twimg.com/ext_tw_video/101/native.mp4"></video>',
+                        ])
+                        instance.http.probe_media = Mock(return_value=None)
+                        cand = {"discovery_key": "video:101", "source_id": "101",
+                                "locator": {"id": "101", "detail_url": "https://xhotvideo.com/video/101"}}
+                    else:
+                        instance.http.fetch_json = Mock(return_value=self.xhn_payload(1))
+                        instance.http.probe_media = Mock(return_value=None)
+                        cand = {"discovery_key": "tweet:9001", "source_id": "9001",
+                                "locator": {"id": "9001"}}
+                    build_crawler.candidate = cand
+                    return instance
+
+                # Run once to determine candidate shape cleanly via a dry probe, or build commands directly:
+                preview_instance = build_crawler(module.validate_job(dict(job_data)))
+                preview_instance.close()
+                cand = build_crawler.candidate
+                commands = [
+                    {"type": "discover", "request_id": "d1", "cursor": None, "limit": 5, "deadline_at": future()},
+                    {"type": "resolve", "request_id": "r1", "candidate": cand, "deadline_at": future()},
+                    {"type": "stop", "request_id": "s1", "reason": "done", "deadline_at": future()},
+                ]
+                stdin = io.StringIO("".join(json.dumps(cmd) + "\n" for cmd in commands))
+                stdout = io.StringIO()
+                with patch.object(module, "CrawlerV3", side_effect=build_crawler), \
+                        patch.object(module.sys, "stdin", stdin), \
+                        patch.object(module.sys, "stdout", stdout):
+                    module.serve_job(str(job_file))
+                outputs = [json.loads(line) for line in stdout.getvalue().splitlines()]
+                self.assertEqual([item["type"] for item in outputs], ["page", "item", "stopped"], outputs)
+                self.assertEqual([item["request_id"] for item in outputs], ["d1", "r1", "s1"])
+                self.assertEqual(len(outputs[0]["items"]), 1)
+                self.assertIn("Native title", outputs[1]["title"])
+
     # --- discovery ------------------------------------------------------------
 
     def test_discover_overflow_is_per_source_deterministic_and_idempotent(self):

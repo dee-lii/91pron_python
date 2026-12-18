@@ -142,7 +142,7 @@ def run_before_deadline(operation, deadline, *args):
     outcomes = queue.Queue(maxsize=1)
     def execute():
         try:
-            outcomes.put((operation(*args, deadline), None))
+            outcomes.put((operation(*args), None))
         except Exception as error:
             outcomes.put((None, error))
     deadline.remaining()
@@ -590,11 +590,11 @@ def serve_job(job_path):
                 scope = "source" if kind == "discover" else "item"
                 response = {"request_id": request_id}
                 deadline = CommandDeadline(command.get("deadline_at"), scope)
-                command["_deadline"] = deadline
+                worker_command = dict(command, _deadline=deadline)
                 if kind == "discover":
-                    response.update(type="page", **run_before_deadline(crawler.discover, deadline, command))
+                    response.update(type="page", **run_before_deadline(crawler.discover, deadline, worker_command))
                 elif kind == "resolve":
-                    response.update(type="item", **run_before_deadline(crawler.resolve, deadline, command))
+                    response.update(type="item", **run_before_deadline(crawler.resolve, deadline, worker_command))
                 else:
                     raise ValueError("Unknown command type")
             except ProtocolError as error:
@@ -608,8 +608,6 @@ def serve_job(job_path):
             finally:
                 if deadline is not None:
                     deadline.cancelled.set()
-                if isinstance(command, dict):
-                    command.pop("_deadline", None)
             writer.write(response)
     finally:
         crawler.close()

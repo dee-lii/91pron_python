@@ -144,7 +144,7 @@ def run_before_deadline(operation, deadline, *args):
     outcomes = queue.Queue(maxsize=1)
     def execute():
         try:
-            outcomes.put((operation(*args, deadline), None))
+            outcomes.put((operation(*args), None))
         except Exception as error:
             outcomes.put((None, error))
     deadline.remaining()
@@ -195,8 +195,10 @@ def parse_listing_page(text, base_url):
         image = card.select_one("span.thumb img")
         thumbnail = (image.get("src") or image.get("data-src") or "") if image else ""
         duration = card.select_one("span.duration")
+        title_node = card.select_one("span.card-title")
+        title = (title_node.get_text(" ", strip=True) if title_node else "") or source_id
         metadata = card.select_one("span.card-meta")
-        rows.append({"id": source_id, "title": source_id,
+        rows.append({"id": source_id, "title": title,
                      "detail_url": urljoin(base_url, card["href"]),
                      "thumbnail_url": urljoin(base_url, thumbnail) if thumbnail else "",
                      "duration_seconds": parse_duration(duration.get_text(strip=True)) if duration else None,
@@ -470,7 +472,10 @@ class CrawlerV3:
                   "media": self.http.media_object(media_url, twitter=True)}
         thumbnail = row.get("thumbnail_url")
         if thumbnail:
-            result["thumbnail"] = self.http.media_object(thumbnail, twitter=True)
+            thumb_host = (urlparse(thumbnail).hostname or "").lower()
+            is_twitter_thumb = thumb_host in {"video.twimg.com", "pbs.twimg.com"}
+            thumb_referer = None if is_twitter_thumb or url_origin(thumbnail) != self.http.source_origin else self.base_url + "/"
+            result["thumbnail"] = self.http.media_object(thumbnail, twitter=is_twitter_thumb, referer=thumb_referer)
         duration = detail.get("duration_seconds") if detail.get("duration_seconds") is not None else row.get("duration_seconds")
         if type(duration) is int and 0 <= duration <= 604800:
             result["duration_seconds"] = duration
@@ -597,11 +602,11 @@ def serve_job(job_path):
                 scope = "source" if kind == "discover" else "item"
                 response = {"request_id": request_id}
                 deadline = CommandDeadline(command.get("deadline_at"), scope)
-                command["_deadline"] = deadline
+                worker_command = dict(command, _deadline=deadline)
                 if kind == "discover":
-                    response.update(type="page", **run_before_deadline(crawler.discover, deadline, command))
+                    response.update(type="page", **run_before_deadline(crawler.discover, deadline, worker_command))
                 elif kind == "resolve":
-                    response.update(type="item", **run_before_deadline(crawler.resolve, deadline, command))
+                    response.update(type="item", **run_before_deadline(crawler.resolve, deadline, worker_command))
                 else:
                     raise ValueError("Unknown command type")
             except ProtocolError as error:
@@ -615,8 +620,6 @@ def serve_job(job_path):
             finally:
                 if deadline is not None:
                     deadline.cancelled.set()
-                if isinstance(command, dict):
-                    command.pop("_deadline", None)
             writer.write(response)
     finally:
         crawler.close()

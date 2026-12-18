@@ -4,10 +4,11 @@
 
 ## crawler.v3 后端接入脚本
 
-新增以下 7 个可独立复制运行的 Python 脚本，适配支持 `crawler.v3` 的后端。它们与下方旧版下载器和 Web 管理界面并存，**不是旧 Web 界面的直接替换件**。
+包含以下 8 个可独立复制运行的 Python 脚本，适配支持 `crawler.v3` 的后端。它们与下方旧版下载器和 Web 管理界面并存，**不是旧 Web 界面的直接替换件**。
 
 | 脚本 | 目标网站 | 默认栏目 | 配置说明 |
 | --- | --- | --- | --- |
+| [Hiporn/Hiporn.py](Hiporn/Hiporn.py) | hiporn.net | tag（默认 `对白`） | [README](Hiporn/README.md) |
 | [Hsex/Hsex.py](Hsex/Hsex.py) | hsex.icu | latest（最新） | [README](Hsex/README.md) |
 | [Kanav/Kanav.py](Kanav/Kanav.py) | kanav.ad | home（首页精选） | [README](Kanav/README.md) |
 | [MemoJav/MemoJav.py](MemoJav/MemoJav.py) | memojav.org | milf | [README](MemoJav/README.md) |
@@ -35,9 +36,9 @@ python3 Hsex/Hsex.py --job /absolute/path/job.json
 python3 -B -m unittest discover -s tests -v
 ```
 
-测试使用合成 HTML/JSON、HTTP mock、本地 loopback 和独立单文件子进程，不访问真实源站。当前共 47 项（Hsex 28 项，其他 V3 脚本 19 项），覆盖声明和任务校验、分页/重试稳定性、媒体结构、错误映射、超时、身份保留、无自动重试和请求头隔离。Pektino 保留 API 直连、Twitter 媒体使用配置代理的既有策略。
+测试使用合成 HTML/JSON、HTTP mock、本地 loopback 和独立单文件子进程，不访问真实源站。当前共 63 项（Hsex 28 项、Hiporn 15 项、其他 V3 脚本 20 项），覆盖声明和任务校验、`serve_job` 命令循环分发、分页/重试稳定性、媒体结构、错误映射、超时、身份保留、无自动重试和请求头隔离。Pektino 保留 API 直连、Twitter 媒体使用配置代理的既有策略。
 
-Hsex 已小范围在线验证最新列表、单条详情、V3 命令流程及 HLS 清单 HTTP 200；未验证媒体分片/完整下载或逐一验证其他栏目。其他站点的测试通过仅证明离线协议行为，不保证源站持续可用。
+全部 8 个 `crawler.v3` 脚本均已通过子进程 JSONL（`discover → resolve → stop`）、列表翻页与返回媒体清单/直链连通性实测（仅验证清单与首字节 Range 预检，未下载完整视频文件）。
 
 ---
 

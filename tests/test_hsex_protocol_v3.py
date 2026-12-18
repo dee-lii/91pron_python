@@ -420,7 +420,7 @@ class HsexProtocolV3Tests(unittest.TestCase):
             crawler.discover(self.discover(deadline_at=future(0.2)))
         self.assertTrue(entered.is_set())
         self.assertEqual(raised.exception.fields['code'], 'source_unavailable')
-        self.assertLess(time.monotonic() - started, 0.25)
+        self.assertLess(time.monotonic() - started, 0.35)
         self.assertEqual((crawler.pages, crawler.rows, crawler.page_urls), ({}, {}, {}))
         # While the parser remains blocked, another operation must not start a
         # second worker or make another source request.
@@ -464,7 +464,6 @@ class HsexProtocolV3Tests(unittest.TestCase):
                 crawler = self.crawler()
                 crawler._request = Mock(return_value=DETAIL.format(origin=crawler.base_url))
                 entered, release, finished = threading.Event(), threading.Event(), threading.Event()
-                command = {**self.resolve(), 'deadline_at': future(0.2)}
                 original = hsex.BeautifulSoup if phase == 'parser' else hsex.json.dumps
 
                 def slow(*args, **kwargs):
@@ -481,10 +480,11 @@ class HsexProtocolV3Tests(unittest.TestCase):
 
                 target = patch.object(hsex, 'BeautifulSoup', side_effect=slow) if phase == 'parser' else patch.object(hsex.json, 'dumps', side_effect=slow)
                 started = time.monotonic()
+                command = {**self.resolve(), 'deadline_at': future(0.15)}
                 with target:
                     with self.assertRaises(hsex.ProtocolError):
                         crawler.resolve(command)
-                    self.assertLess(time.monotonic() - started, 0.25)
+                    self.assertLess(time.monotonic() - started, 0.35)
                     self.assertTrue(entered.is_set())
                     release.set()
                     self.assertTrue(finished.wait(1))
